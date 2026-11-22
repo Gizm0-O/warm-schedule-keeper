@@ -113,14 +113,15 @@ export default function IdeaFormDialog({ open, onOpenChange, idea, onSaved }: Pr
   };
 
   const uploadCropped = async (blob: Blob) => {
-    if (!user) return;
+    if (!user) throw new Error("Nejsi přihlášen");
     setUploading(true);
+    try {
     const path = `${user.id}/ideas/${Date.now()}.jpg`;
     const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
-    if (upErr) { setUploading(false); toast.error(upErr.message); return; }
+    if (upErr) throw upErr;
     const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
     setForm((f) => ({ ...f, image_url: pub.publicUrl }));
-    setUploading(false);
+    } finally { setUploading(false); }
   };
 
   const Scale = ({ value, onChange, icon: Icon, color }: any) => (

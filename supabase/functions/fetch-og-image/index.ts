@@ -1,8 +1,10 @@
 // Extracts og:image (or twitter:image / first <img>) from a given URL
 // Requires authentication; blocks SSRF to private/loopback/link-local hosts.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { isBlockedHost as isBlockedImageHost, isBlockedAddress, readImage } from "./imageSafety.ts";
 
-const corsHeaders = {
+const legacyCorsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
@@ -39,30 +41,49 @@ const isBlockedHost = (host: string) => {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Použij POST" }, 405);
 
   try {
     // Require authentication
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    const projectUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!projectUrl || !anonKey) return json({ error: "Služba není dostupná" }, 500);
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
+      projectUrl,
+      anonKey,
       { global: { headers: { Authorization: authHeader } } },
     );
     const token = authHeader.replace("Bearer ", "");
     const { data: claims, error: authErr } = await supabase.auth.getClaims(token);
     if (authErr || !claims?.claims) return json({ error: "Unauthorized" }, 401);
 
-    const { url } = await req.json();
+    let body;
+    try { body = await req.json(); } catch { return json({ error: "Neplatný požadavek" }, 400); }
+    const { url, mode } = body ?? {};
+    if (mode !== undefined && mode !== "image") return json({ error: "Neplatný režim" }, 400);
     if (!url || typeof url !== "string") return json({ error: "Missing url" }, 400);
+    if (url.length > 8192) return json({ error: "URL je příliš dlouhá" }, 400);
 
     let parsed: URL;
     try { parsed = new URL(url); } catch { return json({ error: "Invalid URL" }, 400); }
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return json({ error: "Only http(s) URLs are allowed" }, 400);
     }
-    if (isBlockedHost(parsed.hostname)) {
+    if (parsed.username || parsed.password || isBlockedHost(parsed.hostname) || isBlockedImageHost(parsed.hostname)) {
       return json({ error: "URL host is not allowed" }, 400);
+    }
+    // Reject domains resolving to internal addresses as well as literal IPs.
+    if (mode === "image" && !/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+      const addresses = await Promise.all([
+        Deno.resolveDns(parsed.hostname, "A").catch(() => [] as string[]),
+        Deno.resolveDns(parsed.hostname, "AAAA").catch(() => [] as string[]),
+      ]);
+      const resolved = addresses.flat();
+      if (!resolved.length || resolved.some(isBlockedAddress)) {
+        return json({ error: "URL host is not allowed" }, 400);
+      }
     }
 
     const controller = new AbortController();
@@ -71,15 +92,24 @@ Deno.serve(async (req) => {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (compatible; GiftBot/1.0; +https://lovable.app) Chrome/120 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml",
+        "Accept": mode === "image" ? "image/*" : "text/html,application/xhtml+xml",
       },
       redirect: "manual",
       signal: controller.signal,
-    }).finally(() => clearTimeout(timeout));
+    });
 
+    try {
     // Reject redirects (could point to private hosts)
     if (res.status >= 300 && res.status < 400) {
       return json({ error: "Redirects are not allowed" }, 400);
+    }
+    if (mode === "image") {
+      try {
+        const bytes = await readImage(res);
+        return new Response(bytes, { headers: { ...corsHeaders, "Content-Type": "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+      } catch (error) {
+        return json({ error: error instanceof Error ? error.message : "Obrázek nelze načíst" }, 400);
+      }
     }
 
     const html = (await res.text()).slice(0, 1_000_000);
@@ -114,6 +144,7 @@ Deno.serve(async (req) => {
     }
 
     return json({ image: img ?? null, title: title ?? null });
+    } finally { clearTimeout(timeout); }
   } catch (e) {
     return json({ error: "Request failed" }, 500);
   }

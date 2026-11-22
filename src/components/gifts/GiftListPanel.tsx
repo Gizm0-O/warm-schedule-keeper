@@ -142,15 +142,16 @@ export default function GiftListPanel({ title, table, groupColumn, groupValue, s
   };
 
   const uploadCropped = async (blob: Blob) => {
-    if (!user) { toast.error("Nejsi přihlášen"); return; }
+    if (!user) throw new Error("Nejsi přihlášen");
     setUploading(true);
+    try {
     const path = `${user.id}/gifts/${Date.now()}.jpg`;
     const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
-    if (upErr) { setUploading(false); toast.error(upErr.message); return; }
+    if (upErr) throw upErr;
     const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
     setForm((f) => ({ ...f, image_url: pub.publicUrl }));
-    setUploading(false);
     toast.success("Obrázek nahrán");
+    } finally { setUploading(false); }
   };
 
 

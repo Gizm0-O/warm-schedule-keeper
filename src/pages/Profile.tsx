@@ -54,15 +54,16 @@ export default function ProfilePage() {
 
   const uploadCropped = async (blob: Blob) => {
     setUploading(true);
+    try {
     const path = `${user.id}/avatar-${Date.now()}.jpg`;
     const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
-    if (upErr) { setUploading(false); return toast.error(upErr.message); }
+    if (upErr) throw upErr;
     const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
     const { error: updErr } = await supabase.from("profiles").update({ avatar_url: pub.publicUrl }).eq("user_id", user.id);
-    setUploading(false);
-    if (updErr) return toast.error(updErr.message);
+    if (updErr) throw updErr;
     await refresh();
     toast.success("Fotka aktualizována");
+    } finally { setUploading(false); }
   };
 
   const saveAll = async () => {
