@@ -1684,7 +1684,18 @@ const Index = () => {
                         >
                           <div className="w-6 h-0.5 rounded-full bg-foreground/40 pointer-events-none" />
                         </div>
-                        <div className="text-xs font-bold truncate text-foreground leading-tight">{ev.title}</div>
+                        {(() => {
+                          const blockH = Math.max(height - 4, 16);
+                          const lines = Math.max(1, Math.floor((blockH - 4 - (height > 20 ? 12 : 0)) / 15));
+                          return lines <= 1 ? (
+                            <div className="text-xs font-bold truncate text-foreground leading-tight">{ev.title}</div>
+                          ) : (
+                            <div
+                              className="text-xs font-bold text-foreground leading-tight whitespace-normal [overflow-wrap:anywhere] overflow-hidden"
+                              style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines }}
+                            >{ev.title}</div>
+                          );
+                        })()}
                         {height > 20 && (
                           <div className="text-[9px] font-semibold text-foreground/80 leading-tight truncate">
                             {floatToTime(startH)}–{floatToTime(endH)}
