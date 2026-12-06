@@ -23,6 +23,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: number
@@ -56,6 +57,7 @@ export type Database = {
           series_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           all_day?: boolean
           color: string
@@ -98,6 +100,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -136,6 +139,7 @@ export type Database = {
           todo_text: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           completed_at?: string | null
@@ -179,6 +183,7 @@ export type Database = {
           section: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actual?: number
           category?: string | null
@@ -225,6 +230,7 @@ export type Database = {
           planned: number
           section: string
         }
+        ComputedFields: never
         Insert: {
           actual: number
           category?: string | null
@@ -269,6 +275,7 @@ export type Database = {
           url: string | null
           urls: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -305,6 +312,7 @@ export type Database = {
           url: string | null
           urls: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -347,6 +355,7 @@ export type Database = {
           updated_at: string
           xp_per_hour: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -392,6 +401,7 @@ export type Database = {
           idea_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           body: string
@@ -425,6 +435,7 @@ export type Database = {
           idea_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -464,6 +475,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           cost?: number
@@ -506,6 +518,7 @@ export type Database = {
           id: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bonus_percent?: number | null
@@ -527,15 +540,15 @@ export type Database = {
           allowance_amount: number
           base_amount: number
           bonus_amount: number
-          bonuses_snapshot: Json
+          bonuses_snapshot: NonNullable<Json>
           closed_at: string
           completed_late: number
           completed_missed: number
           completed_on_time: number
-          config_snapshot: Json
+          config_snapshot: NonNullable<Json>
           created_at: string
-          earnings_snapshot: Json
-          hourly_tasks_snapshot: Json
+          earnings_snapshot: NonNullable<Json>
+          hourly_tasks_snapshot: NonNullable<Json>
           id: string
           month: string
           to_hand_over: number
@@ -545,19 +558,20 @@ export type Database = {
           total_xp: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allowance_amount?: number
           base_amount?: number
           bonus_amount?: number
-          bonuses_snapshot?: Json
+          bonuses_snapshot?: NonNullable<Json>
           closed_at?: string
           completed_late?: number
           completed_missed?: number
           completed_on_time?: number
-          config_snapshot?: Json
+          config_snapshot?: NonNullable<Json>
           created_at?: string
-          earnings_snapshot?: Json
-          hourly_tasks_snapshot?: Json
+          earnings_snapshot?: NonNullable<Json>
+          hourly_tasks_snapshot?: NonNullable<Json>
           id?: string
           month: string
           to_hand_over?: number
@@ -571,15 +585,15 @@ export type Database = {
           allowance_amount?: number
           base_amount?: number
           bonus_amount?: number
-          bonuses_snapshot?: Json
+          bonuses_snapshot?: NonNullable<Json>
           closed_at?: string
           completed_late?: number
           completed_missed?: number
           completed_on_time?: number
-          config_snapshot?: Json
+          config_snapshot?: NonNullable<Json>
           created_at?: string
-          earnings_snapshot?: Json
-          hourly_tasks_snapshot?: Json
+          earnings_snapshot?: NonNullable<Json>
+          hourly_tasks_snapshot?: NonNullable<Json>
           id?: string
           month?: string
           to_hand_over?: number
@@ -604,6 +618,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -642,6 +657,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -679,6 +695,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -717,6 +734,7 @@ export type Database = {
           monthly_earnings: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_percent?: number
           bonus_late?: number
@@ -747,21 +765,22 @@ export type Database = {
           id: string
           override_type: string
           shift_key: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           override_type: string
           shift_key: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: string
           override_type?: string
           shift_key?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -774,6 +793,7 @@ export type Database = {
           name: string
           quantity: number
         }
+        ComputedFields: never
         Insert: {
           bought?: boolean
           category?: string
@@ -798,6 +818,7 @@ export type Database = {
           day: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           count: number
           day: string
@@ -818,6 +839,7 @@ export type Database = {
           todo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -842,6 +864,7 @@ export type Database = {
           todo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -870,6 +893,7 @@ export type Database = {
           todo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -906,6 +930,7 @@ export type Database = {
           todo_id: string
           todo_text: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bonus_percent?: number | null
@@ -936,6 +961,7 @@ export type Database = {
           id: string
           todo_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -956,6 +982,7 @@ export type Database = {
           updated_at: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -988,6 +1015,7 @@ export type Database = {
           story_number: number | null
           text: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           category: string
@@ -1030,6 +1058,7 @@ export type Database = {
           reason: string
           shift_key: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1060,6 +1089,7 @@ export type Database = {
           owner: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -1087,6 +1117,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1109,6 +1140,7 @@ export type Database = {
           name: string
           quantity: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -1135,8 +1167,8 @@ export type Database = {
         Args: { p_month: string }
         Returns: undefined
       }
-      get_admin_uid: { Args: never; Returns: string }
-      get_barca_uid: { Args: never; Returns: string }
+      get_admin_uid: { Args: Record<PropertyKey, never>; Returns: string }
+      get_barca_uid: { Args: Record<PropertyKey, never>; Returns: string }
       get_email_by_username: { Args: { _username: string }; Returns: string }
       has_role: {
         Args: {
@@ -1147,7 +1179,10 @@ export type Database = {
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
       person_to_user_id: { Args: { _person: string }; Returns: string }
-      update_food_budget: { Args: never; Returns: undefined }
+      update_food_budget: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"
